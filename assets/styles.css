@@ -1,0 +1,190 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+html, body, [data-testid="stAppViewContainer"] {
+    font-family: 'Inter', -apple-system, sans-serif !important;
+    background-color: #FBF8F4 !important;
+    color: #181818 !important;
+}
+
+/* Hide Streamlit sidebar completely */
+[data-testid="stSidebar"], [data-testid="collapsedControl"] {
+    display: none !important;
+}
+
+#MainMenu, footer, header {
+    visibility: hidden;
+}
+
+.block-container {
+    padding-top: 2rem !important;
+    padding-bottom: 3rem !important;
+    max-width: 1200px !important;
+}
+
+/* Hero Container */
+.hero-container {
+    background-color: #FFFFFF;
+    border: 1px solid #EAE3DA;
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+}
+
+.stanford-pill {
+    display: inline-block;
+    background-color: #8C1515;
+    color: #FFFFFF !important;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 6px 14px;
+    border-radius: 50px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #181818;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+}
+
+.hero-subtitle {
+    font-size: 1.05rem;
+    color: #6E6E6E;
+    max-width: 700px;
+}
+
+/* Top Horizontal Navigation Links */
+[data-testid="stPageLink-NavLink"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #EAE3DA !important;
+    border-radius: 12px !important;
+    padding: 10px 16px !important;
+    transition: all 0.2s ease !important;
+}
+
+[data-testid="stPageLink-NavLink"] p {
+    color: #8C1515 !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+}
+
+[data-testid="stPageLink-NavLink"]:hover {
+    background-color: #D291B2 !important;
+    border-color: #D291B2 !important;
+}
+
+[data-testid="stPageLink-NavLink"]:hover p {
+    color: #FFFFFF !important;
+}
+
+/* Accessible Selectboxes & Dropdowns (Off-white background with dark black text) */
+div[data-baseweb="select"] > div, .stSelectbox select, div[role="combobox"] {
+    background-color: #F8F5F0 !important;
+    color: #181818 !important;
+    border: 1px solid #EAE3DA !important;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+}
+
+div[data-baseweb="select"] * {
+    color: #181818 !important;
+    background-color: #F8F5F0 !important;
+}
+
+/* Accessible Radio Option Labels */
+.stRadio label, .stRadio p, div[data-testid="stMarkdownContainer"] p, div[data-testid="stMarkdownContainer"] h3 {
+    color: #181818 !important;
+    font-weight: 600 !important;
+}
+
+/* High Contrast Buttons */
+button, .stButton > button, div[data-baseweb="button"] button {
+    background-color: #8C1515 !important;
+    color: #FFFFFF !important;
+    border-radius: 12px !important;
+    border: none !important;
+    font-weight: 600 !important;
+}
+
+button * p, button *, .stButton > button * {
+    color: #FFFFFF !important;
+}
+
+button:hover, .stButton > button:hover {
+    background-color: #D291B2 !important;
+    color: #FFFFFF !important;
+}
+
+/* Input Fields */
+.stTextInput input, div[data-baseweb="input"] input, textarea {
+    background-color: #F8F5F0 !important;
+    color: #181818 !important;
+    border: 1px solid #EAE3DA !important;
+    border-radius: 12px !important;
+}
+
+/* Bento Cards */
+.bento-card {
+    background: #FFFFFF;
+    border: 1px solid #EAE3DA;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+
+.tag-pill {
+    display: inline-block;
+    background: #FBF8F4;
+    color: #181818 !important;
+    border: 1px solid #EAE3DA;
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-right: 6px;
+}
+
+.tag-accent {
+    background-color: #D291B2 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+}
+
+/* Updated Dropdown & Container Styling */
+.select-input, .dropdown-container {
+    background-color: #ffffff;
+    color: #1f2937; /* Dark charcoal text for crisp readability */
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+}
+
+.select-input:focus {
+    border-color: #2563eb;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Custom Select Arrow Styling */
+.select-wrapper {
+    position: relative;
+}
+
+.select-wrapper::after {
+    content: "▾";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #4b5563; /* Subtle neutral grey instead of dark red */
+    pointer-events: none;
+}

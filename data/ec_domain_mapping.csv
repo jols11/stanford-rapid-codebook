@@ -1,0 +1,85 @@
+Domain,Variable Abbreviation,Descriptive Summary
+ABACUS,ABACUS,"Experiences during the initial phase of the COVID-19 pandemic, including adverse experiences as well as benevolent (supportive) experiences."
+Artificial Intelligence,AI,Familiarity with and experiences using AI.
+Child Behavior Checklist ,CBCL,Children’s age in years and caregiver's view of fussiness and anxiety in their children.
+Center for Epidemiologic Studies,CESD,Frequency of being hopeful.
+Childcare special topic questions,ChildC,Experiences with child care availability and closure/cancellation during the initial lockdown of the COVID-19 pandemic
+Childhood,CHLDHD,"How participants define and perceive a “good” childhood for their child(ren) and what factors, supports, or barriers influence their ability to provide it."
+Extreme Weather (formerly Climate Change),CLIM,Experiences with climate change.
+Cost of Care,COC,
+Community Connection,CONNECT,"How parents’ sources of support, sense of connection to their community, and experiences of civic divisions relate to their overall well-being and family life"
+COVID-related questions,COVID,COVID-19 diagnoses.
+Child Care Subsidy,CS,Public assistance for child care.
+Child Social Interactions,CSI,Child social and emotional development and time spent doing certain activities.
+Child Tax Credit,CTAX,Use of the Child Tax Credit.
+Cultural Wealth Supplemental Survey,CW,Cultural assets among racially/ethnically marginalized families and unique experiences of cultural wealth
+Father Supplemental Survey,DAD,"Experiences, challenges, and perspectives of fathers, including demographics, employment flexibility, caregiving responsibilities, emotional well-being, support systems, and personal views on fatherhood."
+Developmental Disabilities & Delays,DDD,
+Debt and overdue bills,DEBT,Housing status and ability to pay emergency expenses.
+Demographic questions,DEMO,"Demographic information, including zip code, birth month and birth year, gender, race and ethnicity, language, living arrangements, generation, and education. "
+Diapers,DIAPERS,Purchasing diapers and barriers to getting enough to meet participants’ needs
+Discrimination,DISCRIM,"Perceptions and experiences regarding discrimination directed at their child(ren) in various social and educational settings, including the nature, frequency, and perceived reasons for such incidents"
+Economic Hardship Questionnaire,EHQ,Economic hardship within the family.
+Kindergarten and School Enrollment,ENROLL,Pre-k and kindergarten enrollment and barriers to enrollment.
+Survey Experience,EXP,Experience taking the RAPID surveys
+Multigenerational,FAM,Extended family members living in the home and caretaking for household members other than participants’ children.
+Family Conflict ,FamCon,Familial conflict in the household.
+Family Planning,FAMPLAN,Likelihood of having more children in the future.
+Family Routine,FAMR,"Routine with children, such as bed time and dinner time."
+Fear,FEAR,Experiences of fear/feeling scared in the past month
+Food Insecurity,FI,Food insecurity within the last month.
+Food Aid,FOOD,Access to food from the program/center their children attend
+Financial Strain and Inflation,FSTR,Difficulty paying for needs and increased costs of everyday items and its effects on their ability to purchase those items
+Generalized Anxiety Disorder 2-item,GAD2,Mental health questions from the GAD-2 scale.
+Caregiver Language Discrimination,GLOTT,Experiences of language-based discrimination
+Grandparents,GRAND,Experiences living with their children’s grandparents. 
+Healthcare Questions,HEALTH,Healthcare coverage and  barriers to receiving healthcare within the last month.
+Holiday Questions,HOLIDAY,Experiences celebrating holidays at the end of the calendar year.
+Housing,HOUSING,Housing hardship and stability and access to safety nets and housing support programs.
+Hygiene,HYG,"Prevalence and impact of hygiene product insecurity, exploring effects on health & well-being and social participation. "
+Immigration Enforcement,IEA,
+Internet Access,INTERNET,Internet accessibility for educational purposes.
+Infant/Toddler Care Utilization,ITCU,Reasoning behind why they use the type of child care that they do.
+Infant/Toddler Equipment,ITE,Increase in the cost of or difficulty accessing infant care supplies and equipment
+Income/Employment/Unemployment Benefits,JOB,"Household income, employment status, and public or unemployment benefits, including but not limited to, TANF, SSI, Medicaid, food stamps, and housing."
+Community Violence,JVQ,"Experiences of violence, especially gun violence."
+Language Use,LANG,"Language use and attitudes regarding the importance of heritage and English language proficiency, as well as the frequency and language(s) spoken in communication between parents, spouses/partners, and children"
+Student Loans,LOAN,Experiences with student loan repayments.
+Loneliness,LONE,Experiences of loneliness.
+Material Hardship Questions,MH,Experiences with housing costs or evictions/foreclosures. 
+Special Needs,NEEDS,Supports and services for children who have special needs.
+Open Ended Questions,OPEN,Questions to share in their own words about barriers and successes in their family right now.
+Food Pantry,PANTRY,Families’ use of food pantries.
+Pediatricians,PEDS,Experiences with their children’s doctor.
+Paid Family and Medical Leave,PFML,Access to and use of paid family and medical leave.
+Patient Health Questionnaire ,PHQ,Experiences of symptoms related to depression.
+Policy Childcare Questions ,POLICY,Child care use. 
+Parent-Provider Communication,PPC,"Experiences and perspectives on communication with child care providers, focusing on frequency, methods, topics discussed, and the overall effectiveness of these interactions in supporting their child's development and well-being"
+Pregnancy & Postpartum,PREG,Experiences with pregnancy and prenatal care.
+Parent Stress Index,PSIIV,Feelings towards parenting.
+Post Traumatic Growth Inventory,PTGI,Pandemic experiences and observed positive changes.
+Parent Work Schedule,PWS,Work schedule and child care preferences.
+QUIC,QUIC,Experiences of unpredictability during the pandemic.
+Relationship to child,RELATION,Relationship to the child. 
+Rental Assistance,RENT,
+RISER,RISER,Concerns about themselves or their child facing discrimination.
+Remote Learning,RL,Experiences with virtual learning.
+School Reopening,SCHOOL,"Schools reopening and experiences with virtual, hybrid, and in-person learning."
+Screentime / Technology,SCREEN,"How much time children spend using technology (e.g., TV, phone, video games, etc.)."
+Social Determinants of Health,SDOH,Supports and services available to assure children’s physical health and access to safe outdoor spaces.
+SNAP/EBT,SNAP,Use of food stamps.
+Social Support,SOCIALSUPP,Social support network.
+School Shootings,SS,
+Disability Benefits,SSI,
+Economic Stability,STBLTY,"Stability of housing, work, and child care situations."
+Stimulus,STIM,Use of federal stimulus checks.
+Stress,STRESS,Frequency of stress. 
+Student-Parent,STUDENT,"Characteristics and circumstances of the student parent, including their institution and years of attendance, utilization of subsidies and other public assistance programs, their challenges as a student parent, and if their college adequately support them as a student parent of a young child"
+Survey of Wellbeing of Young Children ,SWYC,Concerns about children’s learning or development and behavior.
+Trusted Messenger,TRUST,Trusted people to turn to for support and advice regarding children’s physical and emotional well-being.
+Uncertainty,UNCERT,Perceptions of and experiences with uncertainty regarding access to essential resources and potential impacts of uncertainty on well-being and development.
+WIC,WIC,Enrollment in the WIC program.
+Workforce,WKFORCE,"Experiences of women in the workforce during the pandemic, including information on being furloughed/laid off/unemployed, changes in income, staying or leaving the workforce, and household labor distribution."
+Working Parents,WP,Perceptions about work productivity and received benefits/assistance from employers.
+Workplace Arrangements,WPA,Impact of return-to-office work experiences. 
+Youth Caregiving,YOUTHCG,"How young children support their family through caregiving, translating, and helping with chores. "
