@@ -1,37 +1,49 @@
 # ai/sematic_search.py
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+import re
+from difflib import SequenceMatcher
 
 def perform_semantic_search(query_text, questions_list, top_k=15):
     """
-    Calculates semantic similarity percentages using TF-IDF cosine similarity.
+    Calculates conceptual similarity percentages using word-set overlap 
+    and sequence matching without requiring sklearn.
     """
     if not query_text or not questions_list:
         return []
     
-    corpus = [q['question_text'] for q in questions_list if q.get('question_text')]
-    if not corpus:
+    query_words = set(re.findall(r'\w+', query_text.lower()))
+    if not query_words:
         return []
-
-    vectorizer = TfidfVectorizer(stop_words='english')
     
-    try:
-        tfidf_matrix = vectorizer.fit_transform(corpus + [query_text])
-        query_vector = tfidf_matrix[-1]
-        doc_vectors = tfidf_matrix[:-1]
+    results = []
+    
+    for q in questions_list:
+        text = q.get('question_text', '')
+        if not text:
+            continue
+            
+        q_words = set(re.findall(r'\w+', text.lower()))
         
-        similarities = cosine_similarity(query_vector, doc_vectors).flatten()
+        # Word overlap score (Jaccard similarity)
+        intersection = query_words.intersection(q_words)
+        union = query_words.union(q_words)
+        jaccard_score = len(intersection) / len(union) if union else 0.0
         
-        results = []
-        for idx, score in enumerate(similarities):
-            percentage = round(float(score) * 100, 1)
-            if percentage > 3.0:
-                q_data = dict(questions_list[idx])
-                q_data['similarity_score'] = percentage
-                results.append(q_data)
-                
-        results.sort(key=lambda x: x['similarity_score'], reverse=True)
-        return results[:top_k]
-    except Exception as e:
-        print(f"Semantic search error: {e}")
-        return []
+        # Sequence matcher score for phrase order
+        seq_score = SequenceMatcher(None, query_text.lower(), text.lower()).ratio()
+        
+        # Combined score weighted towards keyword matching
+        combined_score = (jaccard_score * 0.7) + (seq_score * 0.3)
+        percentage = round(combined_score * 100, 1)
+        
+        # If any query word appears in the question text or module
+        has_direct_word = any(w in text.lower() or w in q.get('module', '').lower() for w in query_words if len(w) > 2)
+        
+        if percentage > 5.0 or has_direct_word:
+            q_data = dict(q)
+            # Boost score if direct word match
+            final_percentage = min(100.0, round(percentage + (25.0 if has_direct_word else 0.0), 1))
+            q_data['similarity_score'] = final_percentage
+            results.append(q_data)
+            
+    results.sort(key=lambda x: x['similarity_score'], reverse=True)
+    return results[:top_k]

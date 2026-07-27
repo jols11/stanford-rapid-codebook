@@ -27,37 +27,51 @@ st.markdown("""
         color: #1E293B !important;
     }
 
+    /* -------------------------------------------------------------------------
+       TABLE & UNIFORM COMPACT HEADER STYLING
+    ------------------------------------------------------------------------- */
+    table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        background-color: #FFFFFF !important;
+        border-radius: 12px !important;
+        overflow: hidden !important;
+        border: 1px solid #EFEAE1 !important;
+    }
+
+    /* Header Styling: Compact font size, normal word breaks, aligned with all headers */
+    th {
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        color: #1E293B !important;
+        background-color: #FAF7F2 !important;
+        padding: 10px 12px !important;
+        text-align: left !important;
+        vertical-align: bottom !important;
+        border-bottom: 2px solid #EFEAE1 !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        hyphens: none !important;
+        min-width: 90px !important;
+    }
+
+    /* Cell Body Styling: Full multiline text wrapping */
+    td {
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        vertical-align: top !important;
+        padding: 12px 14px !important;
+        font-size: 0.88rem !important;
+        color: #334155 !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+    }
+
+    /* Search Inputs & Widgets */
     label[data-testid="stWidgetLabel"], label, label * {
         color: #1E293B !important;
         font-weight: 600 !important;
         font-size: 0.9rem !important;
-    }
-
-    div[data-testid="stSelectbox"] > div > div,
-    div[data-baseweb="select"] > div {
-        background-color: #FAF7F2 !important;
-        border: 1px solid #D88C9A !important;
-        color: #1E293B !important;
-    }
-
-    div[data-baseweb="popover"],
-    div[data-baseweb="popover"] *,
-    ul[role="listbox"] {
-        background-color: #8C1515 !important;
-        color: #FFFFFF !important;
-    }
-
-    li[role="option"] {
-        background-color: #8C1515 !important;
-        color: #FFFFFF !important;
-    }
-
-    li[role="option"]:hover, 
-    li[role="option"]:hover *,
-    li[role="option"][aria-selected="true"],
-    li[role="option"][aria-selected="true"] * {
-        background-color: #D88C9A !important;
-        color: #FFFFFF !important;
     }
 
     div[data-testid="stTextInput"] input {
@@ -71,6 +85,7 @@ st.markdown("""
         color: #64748B !important;
     }
 
+    /* Hero Banner Styling */
     .hero-container {
         background-color: #FAF7F2;
         padding: 28px 32px 22px 32px;
@@ -105,6 +120,7 @@ st.markdown("""
         margin-bottom: 0;
     }
 
+    /* Navigation Buttons & Soft Pink Hover */
     div[data-testid="stHorizontalBlock"] {
         margin-bottom: 8px !important;
     }
@@ -130,24 +146,19 @@ st.markdown("""
         color: #FFFFFF !important;
         border-color: #D88C9A !important;
     }
-
-    [data-testid="stDataFrame"], [data-testid="stTable"], div[role="grid"] {
-        background-color: #FAF7F2 !important;
-        border: 1px solid #D88C9A !important;
-        border-radius: 8px !important;
-        color: #1E293B !important;
-    }
 </style>
 """, unsafe_allow_html=True)
 
+# Hero Header
 st.markdown("""
 <div class="hero-container">
     <div class="top-pill">Stanford RAPID Survey Project</div>
     <div class="hero-title">Advanced Search & Filters</div>
-    <div class="hero-subtitle">Filter dataset by Variable Name, Question Text, Domain, or Survey Fielded date.</div>
+    <div class="hero-subtitle">Search across Variable Names, Questions, and Answer Options with full text visibility.</div>
 </div>
 """, unsafe_allow_html=True)
 
+# Top Navigation Bar
 n1, n2, n3, n4, _ = st.columns([1.2, 2.1, 2.1, 1.6, 3])
 with n1:
     if st.button("Home", key="nav_home"):
@@ -162,10 +173,11 @@ with n4:
     if st.button("AI Explorer", key="nav_ai"):
         st.switch_page("pages/3_AI_Explorer.py")
 
+# Load Active Dataset
 load_all_datasets()
 df = get_active_dataframe()
 
-# Dataset Group Toggle
+# Dataset Toggle
 st.markdown("### Dataset Grouping")
 if "browse_dataset_group" not in st.session_state:
     st.session_state.browse_dataset_group = "Early Care (EC)"
@@ -182,16 +194,14 @@ with g2:
 
 st.info(f"Currently Searching: **{st.session_state.browse_dataset_group}** ({len(df)} total questions loaded)")
 
-# Keyword Search Bar
-search_query = st.text_input("Enter keywords (e.g., AI, stress, housing):", "")
+# Keyword Input Field
+search_query = st.text_input("Enter keywords (e.g., stress, child care, income):", "")
 
 if df.empty:
-    st.error("⚠️ No survey data loaded. Please check your Google Sheets CSV URLs or permissions.")
+    st.error("⚠️ No survey data loaded. Please check your data directory or CSV files.")
 else:
     if search_query.strip():
         query = search_query.lower().strip()
-        
-        # Search across all text columns for matching rows
         mask = df.apply(
             lambda row: row.astype(str).str.lower().str.contains(query, regex=False).any(), 
             axis=1
@@ -199,7 +209,7 @@ else:
         results_df = df[mask]
         
         st.subheader(f"Results for '{search_query}' ({len(results_df)} matching questions)")
-        st.dataframe(results_df, use_container_width=True)
+        st.table(results_df.drop_duplicates().reset_index(drop=True))
     else:
         st.subheader("All Questions")
-        st.dataframe(df, use_container_width=True)
+        st.table(df.drop_duplicates().reset_index(drop=True))

@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import os
+from utils.data_loader import process_cadence_columns
 
 st.set_page_config(
     page_title="Stanford RAPID Survey Question Codebook",
@@ -23,6 +24,9 @@ def load_local_csv(filepath):
         df.columns = df.columns.str.strip()
         for col in df.select_dtypes(include="object").columns:
             df[col] = df[col].astype(str).str.strip()
+        
+        # Process total counts and drop raw week/baseline columns
+        df = process_cadence_columns(df)
         return df
     except Exception:
         return pd.DataFrame()
