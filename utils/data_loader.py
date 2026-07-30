@@ -46,16 +46,14 @@ def process_cadence_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 def replace_display_logic_variables(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Looks ONLY at 'Display Logic', 'Variable Name', and 'Question' columns.
-    Replaces any instance of Variable Name (HEALTH.001, Health.002, etc.) in Display Logic
-    with the corresponding text from the Question column.
+    High-performance replacement of Variable Names in Display Logic with Question text.
+    Uses vectorized operations and single-pass compiled regex.
     """
     if df.empty:
         return df
 
     df = df.copy()
 
-    # Exact 3 target columns
     var_col = find_column_by_keyword(df, ["variable name", "variable", "varname"])
     question_col = find_column_by_keyword(df, ["question"])
     logic_col = find_column_by_keyword(df, ["display logic", "logic"])
@@ -65,54 +63,46 @@ def replace_display_logic_variables(df: pd.DataFrame) -> pd.DataFrame:
 
     var_to_question = {}
 
-    # Step 1: Pass over the ENTIRE dataframe to map root variable codes to Question wording
-    for _, row in df.iterrows():
-        raw_var = str(row[var_col]).strip()
-        q_text = str(row[question_col]).strip()
+    def store_mapping(key: str, q_text: str):
+        if not key or not q_text or key.lower() == "nan" or q_text.lower() == "nan":
+            return
+        formatted_q = f'["{q_text}"]'
+        # Priority rule: Primary parent keys do NOT get overwritten by sub-variable text
+        for variant in [key, key.upper(), key.lower(), key.title()]:
+            if variant not in var_to_question:
+                var_to_question[variant] = formatted_q
 
-        if raw_var and raw_var.lower() != "nan" and q_text and q_text.lower() != "nan":
-            formatted_q = f'["{q_text}"]'
+    # PASS 1: High-speed vectorized zip over primary rows
+    var_series = df[var_col].astype(str).str.strip()
+    q_series = df[question_col].astype(str).str.strip()
+    
+    for raw_var, q_text in zip(var_series, q_series):
+        store_mapping(raw_var, q_text)
 
-            # Store the exact code
-            var_to_question[raw_var] = formatted_q
+    # PASS 2: Store base codes (e.g. HEALTH.001) for parent matching if missing
+    base_pattern = re.compile(r'^([A-Za-z0-9]+[\._][0-9]+)')
+    for raw_var, q_text in zip(var_series, q_series):
+        match = base_pattern.match(raw_var)
+        if match:
+            store_mapping(match.group(1), q_text)
 
-            # Extract base ID (e.g. HEALTH.001 from HEALTH.001.a.2_997)
-            # Match pattern up to main question number (e.g. HEALTH.001 or Health.002)
-            base_match = re.match(r'^([A-Za-z0-9]+[\._][0-9]+)', raw_var)
-            if base_match:
-                base_code = base_match.group(1)
-                # Only set if base_code isn't already mapped, or if current q_text is shorter/ cleaner
-                if base_code not in var_to_question:
-                    var_to_question[base_code] = formatted_q
+    if not var_to_question:
+        return df
 
-            # Add uppercase, lowercase, and title case variations for maximum coverage
-            var_to_question[raw_var.upper()] = formatted_q
-            var_to_question[raw_var.lower()] = formatted_q
-            var_to_question[raw_var.title()] = formatted_q
+    # Sort keys by length descending to replace longer variable codes before shorter ones
+    sorted_keys = sorted(var_to_question.keys(), key=len, reverse=True)
+    
+    # Compile a single regex pattern for all keys with word boundaries to avoid inner-word corruption
+    combined_pattern = re.compile(
+        r'(?<![A-Za-z0-9_])(' + '|'.join(map(re.escape, sorted_keys)) + r')(?![A-Za-z0-9_])'
+    )
 
-            if base_match:
-                b_code = base_match.group(1)
-                var_to_question[b_code.upper()] = formatted_q
-                var_to_question[b_code.lower()] = formatted_q
-                var_to_question[b_code.title()] = formatted_q
+    def fast_replace(cell_value):
+        if pd.isna(cell_value) or not str(cell_value).strip() or str(cell_value).lower() == "nan":
+            return cell_value
+        return combined_pattern.sub(lambda m: var_to_question[m.group(0)], str(cell_value))
 
-    # Sort keys by length descending so sub-codes/longer variables match before root codes
-    sorted_vars = sorted(var_to_question.keys(), key=len, reverse=True)
-
-    # Step 2: Perform fast string replacements in Display Logic column
-    def transform_cell(val):
-        if pd.isna(val) or not str(val).strip() or str(val).lower() == "nan":
-            return val
-
-        cell_text = str(val)
-
-        for var_key in sorted_vars:
-            if var_key in cell_text:
-                cell_text = cell_text.replace(var_key, var_to_question[var_key])
-
-        return cell_text
-
-    df[logic_col] = df[logic_col].apply(transform_cell)
+    df[logic_col] = df[logic_col].apply(fast_replace)
     return df
 
 @st.cache_data(show_spinner=False)
@@ -134,6 +124,13 @@ def load_local_csv(filepath: str) -> pd.DataFrame:
     except Exception as e:
         st.error(f"❌ Error loading local file `{filepath}`: {e}")
         return pd.DataFrame()
+
+def display_cache_notice():
+    """Renders the clear-cache instructions box directly above your table view."""
+    st.info(
+        "💡 **Note:** If you don't see updated question text in the *Display Logic* column, "
+        "click the **`⋮`** menu in the top-right corner and select **Clear cache**, then refresh the page."
+    )
 
 def load_all_datasets():
     """Loads datasets into session state using cached function."""

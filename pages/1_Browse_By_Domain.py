@@ -8,6 +8,18 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed"
 )
+import streamlit as st
+from utils.data_loader import display_cache_notice, load_all_datasets, get_active_dataframe
+
+st.set_page_config(page_title="Browse By Domain", layout="wide")
+
+# Ensure datasets are loaded into session state
+load_all_datasets()
+
+# Render the notice box right at the top of the page
+display_cache_notice()
+
+# ... rest of your existing domain filtering/selection UI code below ...
 
 # Load active datasets into session_state
 load_all_datasets()
