@@ -3,11 +3,8 @@ import os
 import re
 import pandas as pd
 import streamlit as st
-from utils.data_loader import (
-    get_active_dataframe,
-    get_active_years_dataframe,
-    load_all_datasets,
-)
+from utils.data_loader import load_all_datasets, get_active_dataframe, get_active_years_dataframe
+
 
 # ==========================================
 # 1. PAGE CONFIG & STYLES
@@ -40,17 +37,36 @@ st.markdown("""
     /* -------------------------------------------------------------------------
        TABLE & UNIFORM COMPACT HEADER STYLING
     ------------------------------------------------------------------------- */
-    table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-        background-color: #FFFFFF !important;
+    /* -------------------------------------------------------------------------
+       TABLE & UNIFORM COMPACT HEADER STYLING (WITH FROZEN HEADERS)
+    ------------------------------------------------------------------------- */
+    /* Container fix to allow sticky positioning inside Streamlit */
+    /* -------------------------------------------------------------------------
+       TABLE WRAPPER FOR SCROLLING + FROZEN HEADER
+    ------------------------------------------------------------------------- */
+    /* 1. Wrap st.table inside a scrollable box */
+    div[data-testid="stTable"] {
+        max-height: 70vh !important;
+        overflow-y: auto !important;
+        overflow-x: auto !important;
         border-radius: 12px !important;
-        overflow: hidden !important;
         border: 1px solid #EFEAE1 !important;
     }
 
-    /* Header Styling: Compact font size, normal word breaks, aligned with all headers */
-    th {
+    /* 2. Fix border bug that breaks sticky positioning */
+    div[data-testid="stTable"] table {
+        width: 100% !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        background-color: #FFFFFF !important;
+        border: none !important;
+    }
+
+    /* 3. Freeze top header row */
+    div[data-testid="stTable"] th {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 100 !important;
         font-size: 0.8rem !important;
         font-weight: 600 !important;
         color: #1E293B !important;
@@ -63,6 +79,19 @@ st.markdown("""
         word-break: normal !important;
         hyphens: none !important;
         min-width: 90px !important;
+        box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    /* 4. Force full text wrapping in body cells (matches 2nd image) */
+    div[data-testid="stTable"] td {
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        vertical-align: top !important;
+        padding: 12px 14px !important;
+        font-size: 0.88rem !important;
+        color: #334155 !important;
+        border-bottom: 1px solid #F1F5F9 !important;
     }
 
     /* Cell Body Styling: Full multiline text wrapping */
@@ -244,7 +273,7 @@ years_df = get_active_years_dataframe()
 #         len(years_df.columns) if years_df is not None else 0,
 #     )
 
-# # ==========================================
+# ==========================================
 # 4. FILTER INPUTS
 # ==========================================
 survey_type_options = ["All", "Baseline", "Follow up"]
@@ -253,7 +282,9 @@ year_options = ["All"] + [str(y) for y in range(2020, 2027)]
 
 c1, c2, c3 = st.columns(3)
 with c1:
-    selected_survey_type = st.selectbox("Survey Type", options=survey_type_options)
+    selected_survey_type = st.selectbox(
+        "Survey Type", options=survey_type_options
+    )
 with c2:
     selected_month = st.selectbox("Month", options=month_options)
 with c3:
@@ -263,126 +294,142 @@ search_query = st.text_input(
     "Enter keywords (e.g., stress, child care, income):", ""
 )
 
+# Search / Filter Trigger Button
+search_clicked = st.button("Search / Apply Filters", type="primary")
+
 # ==========================================
 # 5. FILTERING LOGIC
 # ==========================================
 if df is None or df.empty:
     st.error("⚠️ Main dataset is empty or not loaded.")
 else:
-    active_df = df.copy()
+    # Initialize or update session state for filtered data when button is clicked
+    if search_clicked or "filtered_search_df" not in st.session_state:
+        with st.spinner("Filtering questions..."):
+            active_df = df.copy()
 
-    # Find Variable Name column in Main CSV
-    var_col_main = active_df.columns[0]
-    for c in active_df.columns:
-        if c.strip().lower() in [
-            "variable name",
-            "variable_name",
-            "variable",
-            "varname",
-            "var",
-        ]:
-            var_col_main = c
-            break
+            # Find Variable Name column in Main CSV
+            var_col_main = active_df.columns[0]
+            for c in active_df.columns:
+                if c.strip().lower() in [
+                    "variable name",
+                    "variable_name",
+                    "variable",
+                    "varname",
+                    "var",
+                ]:
+                    var_col_main = c
+                    break
 
-    # If filters selected and years_df is available
-    if (
-        years_df is not None
-        and not years_df.empty
-        and (
-            selected_survey_type != "All"
-            or selected_month != "All"
-            or selected_year != "All"
-        )
-    ):
-
-        var_col_years = years_df.columns[0]
-        week_cols = [c for c in years_df.columns if c != var_col_years]
-
-        # Match columns based on selected Month/Year/Type
-        matched_cols = []
-        for col in week_cols:
-            col_clean = str(col).replace("\n", " ").strip()
-
-            # Type match
-            t_ok = True
-            if selected_survey_type == "Baseline":
-                t_ok = bool(re.search(r"baseline", col_clean, re.IGNORECASE))
-            elif selected_survey_type in ["Follow up", "Follow-Up"]:
-                t_ok = bool(re.search(r"follow[- ]*up", col_clean, re.IGNORECASE))
-
-            # Month match
-            m_ok = True
-            if selected_month != "All":
-                m_ok = bool(
-                    re.search(
-                        r"\b" + selected_month[:3] + r"[a-z]*\b",
-                        col_clean,
-                        re.IGNORECASE,
-                    )
+            # If cadence/date filters are selected
+            if (
+                years_df is not None
+                and not years_df.empty
+                and (
+                    selected_survey_type != "All"
+                    or selected_month != "All"
+                    or selected_year != "All"
                 )
+            ):
 
-            # Year match
-            y_ok = True
-            if selected_year != "All":
-                short_yr = selected_year[-2:]
-                y_ok = bool(
-                    re.search(
-                        r"20"
-                        + short_yr
-                        + r"|'"
-                        + short_yr
-                        + r"|\b"
-                        + short_yr
-                        + r"\b",
-                        col_clean,
+                var_col_years = years_df.columns[0]
+                week_cols = [c for c in years_df.columns if c != var_col_years]
+
+                matched_cols = []
+                for col in week_cols:
+                    col_clean = str(col).replace("\n", " ").strip()
+
+                    # Type match
+                    t_ok = True
+                    if selected_survey_type == "Baseline":
+                        t_ok = bool(
+                            re.search(r"baseline", col_clean, re.IGNORECASE)
+                        )
+                    elif selected_survey_type in ["Follow up", "Follow-Up"]:
+                        t_ok = bool(
+                            re.search(
+                                r"follow[- ]*up", col_clean, re.IGNORECASE
+                            )
+                        )
+
+                    # Month match
+                    m_ok = True
+                    if selected_month != "All":
+                        m_ok = bool(
+                            re.search(
+                                r"\b" + selected_month[:3] + r"[a-z]*\b",
+                                col_clean,
+                                re.IGNORECASE,
+                            )
+                        )
+
+                    # Year match
+                    y_ok = True
+                    if selected_year != "All":
+                        short_yr = selected_year[-2:]
+                        y_ok = bool(
+                            re.search(
+                                r"20"
+                                + short_yr
+                                + r"|'"
+                                + short_yr
+                                + r"|\b"
+                                + short_yr
+                                + r"\b",
+                                col_clean,
+                            )
+                        )
+
+                    if t_ok and m_ok and y_ok:
+                        matched_cols.append(col)
+
+                if matched_cols:
+                    has_x = (
+                        years_df[matched_cols]
+                        .astype(str)
+                        .apply(
+                            lambda col_series: col_series.str.strip()
+                            .str.lower()
+                            .eq("x"),
+                            axis=0,
+                        )
+                        .any(axis=1)
                     )
-                )
 
-            if t_ok and m_ok and y_ok:
-                matched_cols.append(col)
+                    cadence_vars = set(
+                        years_df.loc[has_x, var_col_years]
+                        .dropna()
+                        .astype(str)
+                        .str.strip()
+                        .str.lower()
+                        .unique()
+                    )
 
-        st.info(f"Matched {len(matched_cols)} cadence columns in years file.")
+                    main_vars = (
+                        active_df[var_col_main]
+                        .astype(str)
+                        .str.strip()
+                        .str.lower()
+                    )
+                    active_df = active_df[main_vars.isin(cadence_vars)]
+                else:
+                    active_df = active_df.iloc[0:0]
 
-        if matched_cols:
-            # Mask for 'x' or 'X' in matched columns
-            has_x = (
-                years_df[matched_cols]
-                .astype(str)
-                .apply(
-                    lambda col_series: col_series.str.strip()
+            # Keyword search filter
+            if search_query.strip():
+                q = search_query.lower().strip()
+                search_mask = active_df.apply(
+                    lambda row: row.astype(str)
                     .str.lower()
-                    .eq("x"),
-                    axis=0,
+                    .str.contains(q, regex=False)
+                    .any(),
+                    axis=1,
                 )
-                .any(axis=1)
-            )
+                active_df = active_df[search_mask]
 
-            # Get matching variable names
-            cadence_vars = set(
-                years_df.loc[has_x, var_col_years]
-                .dropna()
-                .astype(str)
-                .str.strip()
-                .str.lower()
-                .unique()
-            )
+            st.session_state.filtered_search_df = active_df
 
-            # Filter active main dataframe
-            main_vars = (
-                active_df[var_col_main].astype(str).str.strip().str.lower()
-            )
-            active_df = active_df[main_vars.isin(cadence_vars)]
-        else:
-            active_df = active_df.iloc[0:0]
-
-    # Keyword search filter
-    if search_query.strip():
-        q = search_query.lower().strip()
-        search_mask = active_df.apply(
-            lambda row: row.astype(str).str.lower().str.contains(q, regex=False).any(),
-            axis=1,
-        )
-        active_df = active_df[search_mask]
-
-    st.subheader(f"Filtered Results ({len(active_df)} questions showing)")
-    st.table(active_df.reset_index(drop=True))
+    # Display results stored in session_state
+    display_df = st.session_state.get("filtered_search_df", df)
+    st.subheader(f"Filtered Results ({len(display_df)} questions showing)")
+    st.table(display_df.reset_index(drop=True))
