@@ -1,11 +1,21 @@
-import streamlit as st
+import calendar
+import os
+import re
 import pandas as pd
-from utils.data_loader import load_all_datasets, get_active_dataframe
+import streamlit as st
+from utils.data_loader import (
+    get_active_dataframe,
+    get_active_years_dataframe,
+    load_all_datasets,
+)
 
+# ==========================================
+# 1. PAGE CONFIG & STYLES
+# ==========================================
 st.set_page_config(
     page_title="Advanced Search - Stanford RAPID Codebook",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="collapsed",
 )
 
 st.markdown("""
@@ -67,7 +77,7 @@ st.markdown("""
         border-bottom: 1px solid #F1F5F9 !important;
     }
 
-    /* Search Inputs & Widgets */
+    /* Search Inputs & Select Widgets */
     label[data-testid="stWidgetLabel"], label, label * {
         color: #1E293B !important;
         font-weight: 600 !important;
@@ -83,6 +93,19 @@ st.markdown("""
 
     div[data-testid="stTextInput"] input::placeholder {
         color: #64748B !important;
+    }
+
+    /* Selectbox Styling */
+    div[data-baseline="true"], div[data-testid="stSelectbox"] > div {
+        background-color: #FAF7F2 !important;
+        border-radius: 8px !important;
+    }
+
+    div[data-testid="stSelectbox"] div[role="button"] {
+        background-color: #FAF7F2 !important;
+        border: 1px solid #D88C9A !important;
+        border-radius: 8px !important;
+        color: #1E293B !important;
     }
 
     /* Hero Banner Styling */
@@ -149,6 +172,16 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+st.markdown(
+    """
+<style>
+[data-testid="stSidebar"] { display: none !important; }
+.block-container { padding-top: 2rem !important; }
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
 # Hero Header
 st.markdown("""
 <div class="hero-container">
@@ -172,44 +205,184 @@ with n3:
 with n4:
     if st.button("AI Explorer", key="nav_ai"):
         st.switch_page("pages/3_AI_Explorer.py")
-
-# Load Active Dataset
+# ==========================================
+# 2. LOAD DATA & GROUP SELECT
+# ==========================================
 load_all_datasets()
-df = get_active_dataframe()
-
-# Dataset Toggle
 st.markdown("### Dataset Grouping")
+
 if "browse_dataset_group" not in st.session_state:
     st.session_state.browse_dataset_group = "Early Care (EC)"
 
-g1, g2, _ = st.columns([1.5, 1.5, 7])
-with g1:
-    if st.button("Early Care (EC)", key="search_ec_btn"):
+col_ec, col_cc, _ = st.columns([1.5, 1.5, 7])
+with col_ec:
+    if st.button("Early Care (EC)", key="btn_ec"):
         st.session_state.browse_dataset_group = "Early Care (EC)"
         st.rerun()
-with g2:
-    if st.button("Child Care (CC)", key="search_cc_btn"):
+with col_cc:
+    if st.button("Child Care (CC)", key="btn_cc"):
         st.session_state.browse_dataset_group = "Child Care (CC)"
         st.rerun()
 
-st.info(f"Currently Searching: **{st.session_state.browse_dataset_group}** ({len(df)} total questions loaded)")
+df = get_active_dataframe()
+years_df = get_active_years_dataframe()
 
-# Keyword Input Field
-search_query = st.text_input("Enter keywords (e.g., stress, child care, income):", "")
+# ==========================================
+# 3. ALWAYS-VISIBLE DIAGNOSTIC DEBUGGER
+# ==========================================
+# st.warning("🚨 DIAGNOSTIC SYSTEM CHECK")
+# d_col1, d_col2, d_col3 = st.columns(3)
+# with d_col1:
+#     st.metric("Main File Rows", len(df) if df is not None else 0)
+# with d_col2:
+#     st.metric(
+#         "Cadence (Years) File Rows", len(years_df) if years_df is not None else 0
+#     )
+# with d_col3:
+#     st.metric(
+#         "Cadence Columns Count",
+#         len(years_df.columns) if years_df is not None else 0,
+#     )
 
-if df.empty:
-    st.error("⚠️ No survey data loaded. Please check your data directory or CSV files.")
+# # ==========================================
+# 4. FILTER INPUTS
+# ==========================================
+survey_type_options = ["All", "Baseline", "Follow up"]
+month_options = ["All"] + list(calendar.month_name)[1:]
+year_options = ["All"] + [str(y) for y in range(2020, 2027)]
+
+c1, c2, c3 = st.columns(3)
+with c1:
+    selected_survey_type = st.selectbox("Survey Type", options=survey_type_options)
+with c2:
+    selected_month = st.selectbox("Month", options=month_options)
+with c3:
+    selected_year = st.selectbox("Year", options=year_options)
+
+search_query = st.text_input(
+    "Enter keywords (e.g., stress, child care, income):", ""
+)
+
+# ==========================================
+# 5. FILTERING LOGIC
+# ==========================================
+if df is None or df.empty:
+    st.error("⚠️ Main dataset is empty or not loaded.")
 else:
-    if search_query.strip():
-        query = search_query.lower().strip()
-        mask = df.apply(
-            lambda row: row.astype(str).str.lower().str.contains(query, regex=False).any(), 
-            axis=1
+    active_df = df.copy()
+
+    # Find Variable Name column in Main CSV
+    var_col_main = active_df.columns[0]
+    for c in active_df.columns:
+        if c.strip().lower() in [
+            "variable name",
+            "variable_name",
+            "variable",
+            "varname",
+            "var",
+        ]:
+            var_col_main = c
+            break
+
+    # If filters selected and years_df is available
+    if (
+        years_df is not None
+        and not years_df.empty
+        and (
+            selected_survey_type != "All"
+            or selected_month != "All"
+            or selected_year != "All"
         )
-        results_df = df[mask]
-        
-        st.subheader(f"Results for '{search_query}' ({len(results_df)} matching questions)")
-        st.table(results_df.drop_duplicates().reset_index(drop=True))
-    else:
-        st.subheader("All Questions")
-        st.table(df.drop_duplicates().reset_index(drop=True))
+    ):
+
+        var_col_years = years_df.columns[0]
+        week_cols = [c for c in years_df.columns if c != var_col_years]
+
+        # Match columns based on selected Month/Year/Type
+        matched_cols = []
+        for col in week_cols:
+            col_clean = str(col).replace("\n", " ").strip()
+
+            # Type match
+            t_ok = True
+            if selected_survey_type == "Baseline":
+                t_ok = bool(re.search(r"baseline", col_clean, re.IGNORECASE))
+            elif selected_survey_type in ["Follow up", "Follow-Up"]:
+                t_ok = bool(re.search(r"follow[- ]*up", col_clean, re.IGNORECASE))
+
+            # Month match
+            m_ok = True
+            if selected_month != "All":
+                m_ok = bool(
+                    re.search(
+                        r"\b" + selected_month[:3] + r"[a-z]*\b",
+                        col_clean,
+                        re.IGNORECASE,
+                    )
+                )
+
+            # Year match
+            y_ok = True
+            if selected_year != "All":
+                short_yr = selected_year[-2:]
+                y_ok = bool(
+                    re.search(
+                        r"20"
+                        + short_yr
+                        + r"|'"
+                        + short_yr
+                        + r"|\b"
+                        + short_yr
+                        + r"\b",
+                        col_clean,
+                    )
+                )
+
+            if t_ok and m_ok and y_ok:
+                matched_cols.append(col)
+
+        st.info(f"Matched {len(matched_cols)} cadence columns in years file.")
+
+        if matched_cols:
+            # Mask for 'x' or 'X' in matched columns
+            has_x = (
+                years_df[matched_cols]
+                .astype(str)
+                .apply(
+                    lambda col_series: col_series.str.strip()
+                    .str.lower()
+                    .eq("x"),
+                    axis=0,
+                )
+                .any(axis=1)
+            )
+
+            # Get matching variable names
+            cadence_vars = set(
+                years_df.loc[has_x, var_col_years]
+                .dropna()
+                .astype(str)
+                .str.strip()
+                .str.lower()
+                .unique()
+            )
+
+            # Filter active main dataframe
+            main_vars = (
+                active_df[var_col_main].astype(str).str.strip().str.lower()
+            )
+            active_df = active_df[main_vars.isin(cadence_vars)]
+        else:
+            active_df = active_df.iloc[0:0]
+
+    # Keyword search filter
+    if search_query.strip():
+        q = search_query.lower().strip()
+        search_mask = active_df.apply(
+            lambda row: row.astype(str).str.lower().str.contains(q, regex=False).any(),
+            axis=1,
+        )
+        active_df = active_df[search_mask]
+
+    st.subheader(f"Filtered Results ({len(active_df)} questions showing)")
+    st.table(active_df.reset_index(drop=True))

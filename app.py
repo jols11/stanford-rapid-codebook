@@ -3,6 +3,8 @@ import pandas as pd
 import os
 from utils.data_loader import process_cadence_columns
 
+# ... (your app setup) ...
+
 st.set_page_config(
     page_title="Stanford RAPID Survey Question Codebook",
     layout="wide",
