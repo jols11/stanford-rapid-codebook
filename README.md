@@ -46,3 +46,25 @@ This app transforms static codebook documentation into a fast, searchable, and i
   * **UI Polish & QA Testing:** 3 hours (CSS tweaks, mobile responsiveness, testing edge-case query filters)
 
 ---
+
+Home Screen 
+<img width="1422" height="881" alt="Screenshot 2026-09-04 at 3 36 42 PM" src="https://github.com/user-attachments/assets/21966ed8-2471-497e-a075-803c38e7d353" />
+
+Browse by Question Domain 
+<img width="1388" height="807" alt="Screenshot 2026-09-04 at 3 39 02 PM" src="https://github.com/user-attachments/assets/ee7fabb5-0be8-49be-a88b-316f760b71e7" />
+
+Results Page Sample 
+<img width="1361" height="805" alt="Screenshot 2026-09-04 at 3 39 28 PM" src="https://github.com/user-attachments/assets/35978b6c-69a2-41c3-991b-e881685c87d6" />
+
+Advanced Search & Filtering 
+<img width="1400" height="852" alt="Screenshot 2026-09-04 at 3 40 32 PM" src="https://github.com/user-attachments/assets/2efe703d-3704-4671-9ba5-f51544dae486" />
+
+Conversational Semantic Search Feature Sample 
+<img width="1334" height="713" alt="Screenshot 2026-09-04 at 4 39 36 PM" src="https://github.com/user-attachments/assets/c232e3bb-210c-486e-8988-151f7589d76f" />
+
+Related Questions Lookup Feature Sample 
+<img width="1351" height="702" alt="Screenshot 2026-09-04 at 4 41 55 PM" src="https://github.com/user-attachments/assets/2a28813a-8e6f-43c4-a206-c1cec9a4c9a9" />
+
+Follow Up Question Tracker 
+<img width="1364" height="751" alt="Screenshot 2026-09-04 at 4 44 43 PM" src="https://github.com/user-attachments/assets/48d2da2b-5b0a-43f3-a19f-43594724cd76" />
+
