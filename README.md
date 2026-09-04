@@ -1,4 +1,4 @@
-# Stanford RAPID Survey Project Codebook App 📊
+# Stanford RAPID Survey Project Codebook App 
 
 [**Live Demo Link**](https://stanford-rapid-codebook.streamlit.app/) <!-- Replace with your actual deployed URL -->
 
