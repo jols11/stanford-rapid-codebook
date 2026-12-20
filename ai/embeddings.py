@@ -1,60 +1,75 @@
-import streamlit as st
+"""Local exact search for the shared codebooks."""
+import hashlib
+import json
+from threading import RLock
+
 import numpy as np
 import pandas as pd
+import streamlit as st
 from sentence_transformers import SentenceTransformer
-from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.preprocessing import normalize
 
-# Cache the embedding model so it only loads into memory ONCE
-@st.cache_resource
+MODEL = 'sentence-transformers/all-MiniLM-L6-v2'
+REVISION = '1110a243fdf4706b3f48f1d95db1a4f5529b4d41'
+
+
+@st.cache_resource(show_spinner=False)
+def _model(name, revision):
+    return SentenceTransformer(name, revision=revision), RLock()
+
+
 def load_embedding_model():
-    return SentenceTransformer('all-MiniLM-L6-v2')
+    return _model(MODEL, REVISION)[0]
 
-# Cache computed dataset embeddings to prevent re-encoding on every click/rerun
-@st.cache_data
-def get_dataset_embeddings(texts: list[str]):
-    model = load_embedding_model()
-    return model.encode(texts, show_progress_bar=False, convert_to_numpy=True)
 
-def search_semantic(query: str, df: pd.DataFrame, text_column: str = "Question", top_n: int = 20) -> pd.DataFrame:
-    """Performs semantic search against questions in the dataset."""
-    if df.empty or not query.strip():
+@st.cache_resource(max_entries=4, show_spinner=False)
+def _index(digest, name, revision, preprocessing, _texts):
+    model, lock = _model(name, revision)
+    with lock:
+        vectors = model.encode(list(_texts), batch_size=32, show_progress_bar=False,
+                               convert_to_numpy=True)
+    matrix = normalize(vectors.astype(np.float32, copy=False))
+    matrix.flags.writeable = False
+    return matrix
+
+
+def get_dataset_embeddings(texts):
+    # Hash the complete ordered content once instead of walking each string in Streamlit.
+    texts = tuple(texts)
+    digest = hashlib.sha256(json.dumps(texts).encode()).hexdigest()
+    return _index(digest, MODEL, REVISION, 'fill-empty-v1', texts)
+
+
+def rank(frame, matrix, vector, limit, exclude=None):
+    if len(frame) != len(matrix):
+        raise ValueError('Every row must have a corresponding vector')
+    scores = np.round((normalize(vector) @ matrix.T)[0] * 100, 1)
+    # Match the previous pandas tie ordering, even for duplicate DataFrame indices.
+    series = pd.Series(scores)
+    if exclude is not None:
+        series = series[~np.asarray(exclude, dtype=bool)]
+    positions = series.sort_values(ascending=False).head(limit).index
+    result = frame.iloc[positions].copy()
+    result['Similarity Score'] = scores[positions]
+    return result
+
+
+def _search(query, frame, column, limit, related):
+    if frame.empty or not isinstance(query, str) or not query.strip() or limit <= 0:
         return pd.DataFrame()
-    
-    model = load_embedding_model()
-    query_vector = model.encode([query], convert_to_numpy=True)
-    
-    # Get or calculate embeddings for dataset questions
-    questions = df[text_column].fillna("").tolist()
-    corpus_vectors = get_dataset_embeddings(questions)
-    
-    # Calculate cosine similarity
-    similarities = cosine_similarity(query_vector, corpus_vectors)[0]
-    
-    results_df = df.copy()
-    results_df["Similarity Score"] = np.round(similarities * 100, 1) # Expressed as %
-    
-    # Sort by similarity descending
-    results_df = results_df.sort_values(by="Similarity Score", ascending=False).head(top_n)
-    return results_df
+    if column not in frame:
+        raise ValueError('Missing search column')
+    texts = frame[column].fillna('').astype(str)
+    matrix = get_dataset_embeddings(texts.tolist())
+    model, lock = _model(MODEL, REVISION)
+    with lock:
+        vector = model.encode([query], convert_to_numpy=True)
+    return rank(frame, matrix, vector, limit, texts == query if related else None)
 
-def get_related_questions(selected_question_text: str, df: pd.DataFrame, text_column: str = "Question", top_n: int = 5) -> pd.DataFrame:
-    """Finds top_n related questions for a given selected question."""
-    if df.empty or not selected_question_text.strip():
-        return pd.DataFrame()
 
-    model = load_embedding_model()
-    target_vector = model.encode([selected_question_text], convert_to_numpy=True)
-    
-    questions = df[text_column].fillna("").tolist()
-    corpus_vectors = get_dataset_embeddings(questions)
-    
-    similarities = cosine_similarity(target_vector, corpus_vectors)[0]
-    
-    results_df = df.copy()
-    results_df["Similarity Score"] = np.round(similarities * 100, 1)
-    
-    # Filter out exact match (the question itself) and take top_n
-    results_df = results_df[results_df[text_column] != selected_question_text]
-    results_df = results_df.sort_values(by="Similarity Score", ascending=False).head(top_n)
-    
-    return results_df
+def search_semantic(query, df, text_column='Question', top_n=20):
+    return _search(query, df, text_column, top_n, False)
+
+
+def get_related_questions(selected_question_text, df, text_column='Question', top_n=5):
+    return _search(selected_question_text, df, text_column, top_n, True)

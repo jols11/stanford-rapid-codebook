@@ -1,0 +1,20 @@
+{
+  "machine": "arm64",
+  "system": "macOS-15.4-arm64-arm-64bit",
+  "ec_rows": 4255,
+  "cc_rows": 2106,
+  "dimensions": 384,
+  "bytes": 6535680,
+  "model_s": 0.7904107909998856,
+  "cold_through_first_result_s": 6.500684708007611,
+  "build_s": 5.61872383399168,
+  "searches": 50,
+  "retrieval": {
+    "median_ms": 19.907520996639505,
+    "p95_ms": 30.132445492199608
+  },
+  "backend": {
+    "median_ms": 32.41810400504619,
+    "p95_ms": 49.6023378247628
+  }
+}
