@@ -3,3 +3,11 @@ __pycache__/
 .venv/
 env/
 .DS_Store
+
+*.db*
+*.sqlite*
+.env*
+.streamlit/secrets.toml
+*.npy
+*.npz
+.pytest_cache/
